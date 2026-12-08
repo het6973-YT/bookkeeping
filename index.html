@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>魔法少女 × 願望契約 | 親子儲蓄與投資記帳</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tone.js for Magical Sound Effects -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            sakura: {
+              100: '#ffe4ef',
+              200: '#ffc2dc',
+              300: '#ff94c2',
+              400: '#ff66a8',
+              500: '#f43f8e',
+              600: '#db2777',
+            },
+            starlight: {
+              300: '#fde68a',
+              400: '#fcd34d',
+              500: '#f59e0b',
+            },
+            night: {
+              950: '#0f071a',
+              900: '#190c29',
+              800: '#271440',
+              700: '#381e59',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* 自訂魔法視覺特效與捲軸樣式 */
+    body {
+      background: radial-gradient(circle at top center, #2d1447 0%, #160a24 55%, #0d0517 100%);
+      color: #fdf2f8;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 背景星塵動畫 */
+    .star-bg {
+      background-image:
+        radial-gradient(1.5px 1.5px at 15% 25%, rgba(255, 194, 220, 0.8), transparent),
+        radial-gradient(2px 2px at 78% 15%, rgba(253, 230, 138, 0.8), transparent),
+        radial-gradient(1.5px 1.5px at 42% 60%, rgba(255, 255, 255, 0.6), transparent),
+        radial-gradient(2px 2px at 85% 75%, rgba(255, 148, 194, 0.7), transparent),
+        radial-gradient(1px 1px at 22% 85%, rgba(253, 230, 138, 0.6), transparent);
+      background-size: 280px 280px;
+      animation: twinkle 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; }
+      100% { opacity: 0.9; }
+    }
+
+    /* 玻璃擬態卡片 */
+    .glass-card {
+      background: rgba(39, 20, 64, 0.58);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 194, 220, 0.18);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    /* 靈魂寶石呼吸光暈 */
+    .gem-glow {
+      filter: drop-shadow(0 0 18px rgba(255, 102, 168, 0.65));
+      animation: gemPulse 3.2s ease-in-out infinite;
+    }
+
+    @keyframes gemPulse {
+      0%, 100% { filter: drop-shadow(0 0 14px rgba(255, 102, 168, 0.55)); transform: translateY(0px); }
+      50% { filter: drop-shadow(0 0 28px rgba(255, 148, 194, 0.9)); transform: translateY(-4px); }
+    }
+
+    /* 魔法陣旋轉動畫 */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    .magic-spin { animation: spinSlow 14s linear infinite; }
+    .magic-spin-rev { animation: spinReverse 20s linear infinite; }
+
+    /* SSR 卡片登場彈出 */
+    @keyframes cardReveal {
+      0% { opacity: 0; transform: scale(0.55) rotateY(70deg); }
+      65% { opacity: 1; transform: scale(1.04) rotateY(-6deg); }
+      100% { opacity: 1; transform: scale(1) rotateY(0deg); }
+    }
+    .card-reveal-anim {
+      animation: cardReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 櫻花花瓣飄落 */
+    @keyframes petalFall {
+      0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.95; }
+      100% { transform: translateY(105vh) translateX(60px) rotate(360deg); opacity: 0; }
+    }
+    .petal {
+      position: fixed;
+      top: -10vh;
+      pointer-events: none;
+      z-index: 65;
+      animation: petalFall linear forwards;
+    }
+
+    /* 隱藏捲軸但保留滾動 */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-sakura-500 selection:text-white">
+  <!-- 背景星塵層 -->
+  <div class="fixed inset-0 star-bg pointer-events-none z-0"></div>
+
+  <!-- 主應用程式容器 -->
+  <div id="app" class="relative z-10 max-w-xl mx-auto min-h-screen flex flex-col pb-24">
+
+    <!-- 頂部導覽列 -->
+    <header class="sticky top-0 z-30 px-4 pt-3 pb-2 bg-night-950/80 backdrop-blur-md border-b border-pink-300/15">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <!-- 迷你靈魂寶石圖示 -->
+          <div class="w-9 h-9 rounded-full bg-gradient-to-br from-sakura-400 to-purple-600 p-0.5 shadow-lg shadow-sakura-500/30 flex-shrink-0">
+            <div class="w-full h-full rounded-full bg-night-900 flex items-center justify-center">
+              <svg class="w-5 h-5 text-sakura-300" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C8.5 5.5 6 9.5 6 13.5C6 17.5 8.7 21 12 22C15.3 21 18 17.5 18 13.5C18 9.5 15.5 5.5 12 2ZM12 19.2C10 18.4 8.5 16.2 8.5 13.5C8.5 11.1 9.9 8.2 12 5.6C14.1 8.2 15.5 11.1 15.5 13.5C15.5 16.2 14 18.4 12 19.2Z"/>
+              </svg>
+            </div>
+          </div>
+          <div class="truncate">
+            <h1 id="headerTitle" class="text-base font-extrabold tracking-wide bg-gradient-to-r from-sakura-200 via-white to-starlight-300 bg-clip-text text-transparent truncate">
+              願望契約．魔法儲蓄帳本
+            </h1>
+            <div class="flex items-center gap-1.5 text-[11px] text-pink-200/75">
+              <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
+              <span id="syncStatusText" class="truncate">連線中...</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+          <!-- 音效開關 -->
+          <button id="soundToggleBtn" title="切換魔法音效" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-pink-200 transition active:scale-95">
+            <svg id="soundOnIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z"/>
+            </svg>
+            <svg id="soundOffIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+            </svg>
+          </button>
+
+          <!-- 跨裝置同步 / 備份按鈕 -->
+          <button id="syncModalBtn" title="跨裝置同步與備份" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-pink-200 transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"/>
+            </svg>
+          </button>
+
+          <!-- 家長 / 孩子模式切換按鈕 -->
+          <button id="modeToggleBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition active:scale-95 bg-white/10 border border-pink-300/30 text-pink-100 hover:bg-white/20">
+            <svg id="lockIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+            <span id="modeBadgeText">契約者</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 家長模式提示條 -->
+      <div id="parentBanner" class="hidden mt-2 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500/25 to-sakura-500/25 border border-starlight-400/40 flex items-center justify-between text-xs">
+        <span class="text-starlight-300 font-semibold flex items-center gap-1.5">
+          <span>✨</span> 守護者（家長）模式已解鎖
+        </span>
+        <button id="exitParentBtn" class="px-2 py-0.5 rounded-lg bg-black/30 hover:bg-black/50 text-pink-100 text-[11px]">
+          鎖定返回
+        </button>
+      </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 px-4 pt-4 space-y-4">
+
+      <!-- ==================== 分頁 1：魔法主頁 ==================== -->
+      <section id="tab-home" class="space-y-4">
+        <!-- 總資產概覽卡 -->
+        <div class="glass-card rounded-3xl p-5 relative overflow-hidden">
+          <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-sakura-500/20 blur-2xl pointer-events-none"></div>
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-xs text-pink-200/80 font-medium">目前總魔法資產（現金＋最新投資市值）</p>
+              <p id="homeTotalAssets" class="text-3xl font-black tracking-tight mt-1 bg-gradient-to-r from-white via-sakura-100 to-starlight-300 bg-clip-text text-transparent">
+                $0
+              </p>
+            </div>
+            <span id="homeRoiBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-starlight-400/20 text-starlight-300 border border-starlight-400/30">
+              投資收益 $0
+            </span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 mt-4 pt-3 border-t border-white/10 text-center">
+            <div class="bg-black/20 rounded-2xl p-2.5">
+              <p class="text-[11px] text-pink-200/70">已入庫本金</p>
+              <p id="homeConfirmedSavings" class="text-sm font-bold text-sakura-200 mt-0.5">$0</p>
+            </div>
+            <div class="bg-black/20 rounded-2xl p-2.5">
+              <p class="text-[11px] text-pink-200/70">待投資現金</p>
+              <p id="homeAvailableCash" class="text-sm font-bold text-sky-300 mt-0.5">$0</p>
+            </div>
+            <div class="bg-black/20 rounded-2xl p-2.5">
+              <p class="text-[11px] text-pink-200/70">已投入股市</p>
+              <p id="homeInvestedCost" class="text-sm font-bold text-starlight-300 mt-0.5">$0</p>
+            </div>
+          </div>
+
+          <!-- 待家長確認提醒 -->
+          <div id="pendingAlertBox" class="hidden mt-3 px-3 py-2 rounded-2xl bg-amber-500/15 border border-amber-400/35 flex items-center justify-between text-xs">
+            <span class="text-amber-200">
+              ⏳ 有 <strong id="pendingCountText">0</strong> 筆（<strong id="pendingSumText">$0</strong>）等待交給家長確認
+            </span>
+            <button onclick="switchTab('savings')" class="text-amber-300 underline font-semibold ml-2 flex-shrink-0">查看</button>
+          </div>
+        </div>
+
+        <!-- 靈魂寶石里程碑進度區 -->
+        <div class="glass-card rounded-3xl p-5 text-center relative overflow-hidden">
+          <div class="flex items-center justify-between text-xs text-pink-200/80 mb-2">
+            <span class="font-semibold">💎 靈魂寶石充能進度</span>
+            <span id="milestoneStageLabel" class="px-2.5 py-0.5 rounded-full bg-sakura-500/25 text-sakura-200 font-bold">下一階段：$1,000</span>
+          </div>
+
+          <!-- 互動式靈魂寶石 SVG -->
+          <div class="relative flex flex-col items-center justify-center my-2">
+            <button id="soulGemBtn" title="點擊感應魔力" class="relative group focus:outline-none active:scale-95 transition">
+              <svg id="soulGemSvg" class="w-40 h-48 gem-glow" viewBox="0 0 180 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <clipPath id="gemClip">
+                    <path d="M90 26 C50 56 34 102 34 138 C34 176 58 202 90 208 C122 202 146 176 146 138 C146 102 130 56 90 26 Z" />
+                  </clipPath>
+                  <linearGradient id="gemLiquid" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ff94c2" />
+                    <stop offset="50%" stop-color="#f43f8e" />
+                    <stop offset="100%" stop-color="#9d174d" />
+                  </linearGradient>
+                  <linearGradient id="goldFrame" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#fef08a" />
+                    <stop offset="50%" stop-color="#f59e0b" />
+                    <stop offset="100%" stop-color="#fde047" />
+                  </linearGradient>
+                </defs>
+
+                <!-- 外圍微弱魔法光環 -->
+                <circle cx="90" cy="122" r="76" stroke="rgba(255,148,194,0.22)" stroke-width="1.5" stroke-dasharray="6 6" />
+
+                <!-- 寶石底色 -->
+                <path d="M90 26 C50 56 34 102 34 138 C34 176 58 202 90 208 C122 202 146 176 146 138 C146 102 130 56 90 26 Z" fill="#2a1138" />
+
+                <!-- 動態魔力液位 -->
+                <g clip-path="url(#gemClip)">
+                  <rect id="gemFillRect" x="20" y="210" width="140" height="190" fill="url(#gemLiquid)" style="transition: y 1s cubic-bezier(0.22, 1, 0.36, 1);" />
+                  <!-- 液面亮光 -->
+                  <ellipse id="gemWave" cx="90" cy="210" rx="60" ry="6" fill="#ffc2dc" opacity="0.6" style="transition: cy 1s cubic-bezier(0.22, 1, 0.36, 1);" />
+                  <!-- 寶石高光切面 -->
+                  <path d="M90 34 C65 62 50 98 50 134 C50 156 58 175 72 188" stroke="rgba(255,255,255,0.45)" stroke-width="4" stroke-linecap="round" fill="none" />
+                  <circle cx="115" cy="95" r="4" fill="#ffffff" opacity="0.7" />
+                  <circle cx="105" cy="145" r="2.5" fill="#fde68a" opacity="0.85" />
+                  <circle cx="72" cy="125" r="3" fill="#ffffff" opacity="0.6" />
+                </g>
+
+                <!-- 金色皇冠頂飾與鑲邊 -->
+                <path d="M90 26 C50 56 34 102 34 138 C34 176 58 202 90 208 C122 202 146 176 146 138 C146 102 130 56 90 26 Z" stroke="url(#goldFrame)" stroke-width="5" fill="none" />
+                <path d="M74 28 L90 8 L106 28 Z" fill="url(#goldFrame)" />
+                <circle cx="90" cy="12" r="4.5" fill="#ff94c2" stroke="#fef08a" stroke-width="1.5" />
+                <path d="M40 165 Q90 190 140 165" stroke="url(#goldFrame)" stroke-width="4" fill="none" stroke-linecap="round" />
+                <circle cx="90" cy="208" r="6" fill="url(#goldFrame)" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- 進度條與文字 -->
+          <div class="mt-1">
+            <div class="flex justify-between text-xs font-semibold mb-1.5">
+              <span id="gemProgressPercent" class="text-sakura-300">0%</span>
+              <span id="gemRemainingText" class="text-pink-100/90">距離解鎖還差 $1,000</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-night-950/80 border border-pink-300/20 overflow-hidden p-0.5">
+              <div id="gemProgressBar" class="h-full rounded-full bg-gradient-to-r from-sakura-500 via-sakura-300 to-starlight-300 transition-all duration-700" style="width: 0%"></div>
+            </div>
+            <p id="gemEncourageQuote" class="text-xs text-pink-200/80 mt-2.5 italic">「只要一步一步累積，奇蹟與魔法就真的存在喔！」</p>
+          </div>
+
+          <!-- 核心按鈕：我要存錢 -->
+          <button id="openAddSavingBtn" class="mt-4 w-full py-3.5 rounded-2xl font-extrabold text-base text-white bg-gradient-to-r from-sakura-500 via-pink-500 to-purple-500 shadow-lg shadow-sakura-500/35 hover:brightness-110 active:scale-[0.98] transition flex items-center justify-center gap-2">
+            <span>✨</span> 注入魔力（我要存錢）
+          </button>
+        </div>
+
+        <!-- 新手快速體驗提示（無資料時顯示） -->
+        <div id="emptyDemoCard" class="hidden glass-card rounded-2xl p-4 border border-starlight-400/30 flex items-center justify-between gap-3">
+          <div class="text-xs text-pink-100/90">
+            <p class="font-bold text-starlight-300">🌟 第一次試用嗎？</p>
+            <p class="mt-0.5 text-pink-200/75">可以一鍵載入範例儲蓄與 ETF 投資資料，立刻體驗魔法陣解鎖與年度績效圖表！</p>
+          </div>
+          <button id="loadDemoDataBtn" class="px-3 py-2 rounded-xl bg-starlight-400/20 hover:bg-starlight-400/35 border border-starlight-400/50 text-starlight-300 text-xs font-bold flex-shrink-0 transition active:scale-95">
+            載入範例
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== 分頁 2：儲蓄紀錄 ==================== -->
+      <section id="tab-savings" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">📜 魔力注入紀錄</h2>
+            <p class="text-xs text-pink-200/70">孩子記錄存入日期與金額，家長收款後確認入庫</p>
+          </div>
+          <button onclick="openAddSavingModal()" class="px-3.5 py-2 rounded-xl bg-sakura-500 hover:bg-sakura-400 text-white text-xs font-bold shadow-md shadow-sakura-500/30 active:scale-95 transition">
+            + 記一筆
+          </button>
+        </div>
+
+        <!-- 篩選列 -->
+        <div class="flex gap-2">
+          <button onclick="setSavingsFilter('all')" id="filter-all" class="savings-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-sakura-500 text-white transition">全部</button>
+          <button onclick="setSavingsFilter('pending')" id="filter-pending" class="savings-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 text-pink-200 transition">待家長確認</button>
+          <button onclick="setSavingsFilter('confirmed')" id="filter-confirmed" class="savings-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 text-pink-200 transition">已入庫</button>
+        </div>
+
+        <!-- 紀錄清單 -->
+        <div id="savingsList" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ==================== 分頁 3：投資與績效 ==================== -->
+      <section id="tab-invest" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">📈 魔法投資與年度成長</h2>
+            <p class="text-xs text-pink-200/70">透明追蹤資金去向與每年年底複利績效</p>
+          </div>
+        </div>
+
+        <!-- 資金流向摘要 -->
+        <div class="glass-card rounded-2xl p-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-black/25 rounded-xl p-3">
+              <p class="text-[11px] text-pink-200/70">待投資現金池</p>
+              <p id="investCashPool" class="text-xl font-black text-sky-300 mt-0.5">$0</p>
+              <p class="text-[10px] text-pink-200/50 mt-0.5">已收本金 − 已投入成本</p>
+            </div>
+            <div class="bg-black/25 rounded-xl p-3">
+              <p class="text-[11px] text-pink-200/70">最新投資總市值＋股息</p>
+              <p id="investLatestValue" class="text-xl font-black text-starlight-300 mt-0.5">$0</p>
+              <p id="investTotalReturnPct" class="text-[10px] text-emerald-300 mt-0.5">累計報酬率 0.0%</p>
+            </div>
+          </div>
+
+          <!-- 家長專屬操作按鈕 -->
+          <div id="parentInvestActions" class="hidden grid grid-cols-2 gap-2.5 mt-3 pt-3 border-t border-white/10">
+            <button id="openAddInvestBtn" class="py-2.5 rounded-xl bg-sky-500/25 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 text-xs font-bold transition active:scale-95">
+              + 新增 ETF/股票買入
+            </button>
+            <button id="openAddPerfBtn" class="py-2.5 rounded-xl bg-starlight-500/25 hover:bg-starlight-500/35 border border-starlight-400/40 text-starlight-300 text-xs font-bold transition active:scale-95">
+              ✨ 更新年底績效
+            </button>
+          </div>
+          <p id="childInvestHint" class="text-[11px] text-pink-200/60 mt-3 text-center">
+            🔒 投資標的與年度績效由守護者（家長）統一維護更新
+          </p>
+        </div>
+
+        <!-- 年度複利堆疊視覺圖表 -->
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-white">🗓️ 年度資產成長（本金 vs 收益）</h3>
+            <div class="flex items-center gap-2 text-[10px]">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-sakura-400 inline-block"></span>投入本金</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-starlight-400 inline-block"></span>投資收益</span>
+            </div>
+          </div>
+          <div id="yearlyChartContainer" class="space-y-3"></div>
+        </div>
+
+        <!-- 投資買入明細清單 -->
+        <div class="space-y-2.5">
+          <h3 class="text-sm font-bold text-pink-100">🏦 ETF / 股票買入明細</h3>
+          <div id="investmentList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 分頁 4：魔法少女角色圖鑑 ==================== -->
+      <section id="tab-gallery" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">🎀 願望契約．角色圖鑑</h2>
+            <p class="text-xs text-pink-200/70">累積儲蓄解鎖專屬角色與魔法陣動畫</p>
+          </div>
+          <button id="openAddMilestoneBtn" class="hidden px-3 py-2 rounded-xl bg-starlight-500/25 hover:bg-starlight-500/35 border border-starlight-400/50 text-starlight-300 text-xs font-bold active:scale-95 transition">
+            + 新增門檻
+          </button>
+        </div>
+
+        <!-- 家長微調門檻提示 -->
+        <div id="parentMilestoneHint" class="hidden px-3.5 py-2.5 rounded-2xl bg-sakura-500/15 border border-sakura-400/30 text-xs text-pink-100">
+          💡 <strong>守護者權限</strong>：點擊每張卡片上的「編輯」即可微調<strong>獎勵金額門檻</strong>、鼓勵台詞，或<strong>上傳自訂角色圖片</strong>（如小圓桌布）！
+        </div>
+
+        <!-- 角色卡片網格 -->
+        <div id="milestoneGrid" class="grid grid-cols-2 gap-3"></div>
+      </section>
+
+    </main>
+
+    <!-- 底部導覽列（手機友善大觸控區） -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-night-950/90 backdrop-blur-lg border-t border-pink-300/15">
+      <div class="max-w-xl mx-auto grid grid-cols-4 px-2 py-1.5">
+        <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-sakura-300 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+          </svg>
+          <span class="text-[11px] font-bold mt-0.5">魔法主頁</span>
+        </button>
+
+        <button onclick="switchTab('savings')" id="nav-savings" class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-pink-200/60 hover:text-pink-100 transition relative">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+          </svg>
+          <span id="navPendingBadge" class="hidden absolute top-1.5 right-4 w-2 h-2 rounded-full bg-amber-400"></span>
+          <span class="text-[11px] font-bold mt-0.5">儲蓄紀錄</span>
+        </button>
+
+        <button onclick="switchTab('invest')" id="nav-invest" class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-pink-200/60 hover:text-pink-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+          </svg>
+          <span class="text-[11px] font-bold mt-0.5">投資成長</span>
+        </button>
+
+        <button onclick="switchTab('gallery')" id="nav-gallery" class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-pink-200/60 hover:text-pink-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+          </svg>
+          <span class="text-[11px] font-bold mt-0.5">角色圖鑑</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ==================== 彈窗：新增儲蓄（孩子輸入） ==================== -->
+  <div id="addSavingModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="glass-card w-full max-w-md rounded-3xl p-5 border border-sakura-300/30 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">✨ 注入魔力（記錄存錢）</h3>
+        <button onclick="closeModal('addSavingModal')" class="p-1.5 rounded-full bg-white/10 text-pink-200 hover:bg-white/20">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-pink-200/80 mb-1">存入日期</label>
+          <input id="savingDateInput" type="date" class="w-full px-3.5 py-2.5 rounded-xl bg-night-950/80 border border-pink-300/25 text-white text-sm focus:outline-none focus:border-sakura-400" />
+        </div>
+
+        <div>
+          <label class="block text-xs text-pink-200/80 mb-1">存入金額（NT$）</label>
+          <input id="savingAmountInput" type="number" min="1" step="1" placeholder="例如：1000" class="w-full px-3.5 py-2.5 rounded-xl bg-night-950/80 border border-pink-300/25 text-white text-lg font-bold focus:outline-none focus:border-sakura-400" />
+          <div class="flex gap-2 mt-2">
+            <button type="button" onclick="quickAddAmount(500)" class="flex-1 py-1.5 rounded-xl bg-white/10 hover:bg-sakura-500/30 text-xs font-bold text-pink-100">+$500</button>
+            <button type="button" onclick="quickAddAmount(1000)" class="flex-1 py-1.5 rounded-xl bg-sakura-500/25 hover:bg-sakura-500/40 border border-sakura-400/40 text-xs font-bold text-sakura-200">+$1,000</button>
+            <button type="button" onclick="quickAddAmount(2000)" class="flex-1 py-1.5 rounded-xl bg-white/10 hover:bg-sakura-500/30 text-xs font-bold text-pink-100">+$2,000</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-pink-200/80 mb-1">來源／備註</label>
+          <input id="savingNoteInput" type="text" placeholder="例如：本月零用錢、幫忙做家事獎勵" class="w-full px-3.5 py-2.5 rounded-xl bg-night-950/80 border border-pink-300/25 text-white text-sm focus:outline-none focus:border-sakura-400" />
+        </div>
+      </div>
+
+      <button id="submitSavingBtn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-sakura-500 to-purple-500 text-white font-extrabold text-sm shadow-lg shadow-sakura-500/30 active:scale-95 transition">
+        送出儲蓄紀錄
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗：家長 PIN 碼驗證 ==================== -->
+  <div id="pinModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-sm rounded-3xl p-5 border border-starlight-400/30 space-y-4 text-center">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-starlight-300">🔐 進入守護者（家長）模式</h3>
+        <button onclick="closeModal('pinModal')" class="p-1.5 rounded-full bg-white/10 text-pink-200 hover:bg-white/20">✕</button>
+      </div>
+      <p class="text-xs text-pink-200/80">請輸入 4 位數守護者 PIN 碼<br><span class="text-[11px] text-pink-300/60">（初始預設密碼為 0000，進入後可修改）</span></p>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="輸入密碼" class="w-full text-center tracking-[0.5em] text-2xl font-black px-4 py-3 rounded-2xl bg-night-950/80 border border-starlight-400/40 text-white focus:outline-none focus:border-starlight-300" />
+      <p id="pinErrorMsg" class="hidden text-xs text-rose-400 font-semibold">密碼錯誤，請再試一次</p>
+      <button id="verifyPinBtn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-sakura-500 text-white font-extrabold text-sm active:scale-95 transition">
+        解鎖守護者權限
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗：新增 ETF / 股票買入（家長） ==================== -->
+  <div id="addInvestModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="glass-card w-full max-w-md rounded-3xl p-5 border border-sky-400/30 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-sky-300">🏦 新增 ETF / 股票買入紀錄</h3>
+        <button onclick="closeModal('addInvestModal')" class="p-1.5 rounded-full bg-white/10 text-pink-200 hover:bg-white/20">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-pink-200/80 mb-1">買入日期</label>
+          <input id="investDateInput" type="date" class="w-full px-3.5 py-2.5 rounded-xl bg-night-950/80 border border-pink-300/25 text-white text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-pink-200/80 mb-1">投資標的（代碼與名稱）</label>
+          <input id="investTickerInput" type="text" placeholder="例如：0050 元大台灣50" class="w-full px-3.5 py-2.5 rounded-xl bg-night-950/80 border border-pink-300/25 text-white text-sm" />
+          <div class="flex flex-wrap gap-1.5 mt-1.5">
+            <button type="button" onclick="document.getElementById('investTickerInput').value='0050 元大台灣50'" class="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] text-sky-200">0050</button>
+            <button type="button" onclick="document.getElementById('investTickerInput').value='006208 富邦台50'" class="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] text-sky-200">006208</button>
+            <button type="button" onclick="document.getElementById('investTickerInput').value='00878 國泰永續高股息'" class="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] text-sky-200">00878</button>
+            <button type="button" onclick="document.getElementById('investTickerInput').value='VOO Vanguard S&P500'" class="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] text-sky-200">VOO</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs text-pink-200/80 mb-1">投入金額（NT$）</label>
+            <input id="investAmountInput" type="number" min="1" placeholder="3000" class="w-full px-3.5 py-2.5 rounded-xl bg-night-950/80 border border-pink-300/25 text-white text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs text-pink-200/80 mb-1">買入股數（選填）</label>
+            <input id="investSharesInput" type="number" step="0.01" placeholder="例如：15" class="w-full px-3.5 py-2.5 rounded-xl bg-night-950/80 border border-pink-300/25 text-white text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-pink-200/80 mb-1">給孩子的投資筆記</label>
+          <input id="investNoteInput" type="text" placeholder="例如：幫你買進台灣前50大企業，長期複利！" class="w-full px-3.5 py-2.5 rounded-xl bg-night-950/80 border border-pink-300/25 text-white text-sm" />
+        </div>
+      </div>
+
+      <button id="submitInvestBtn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white font-extrabold text-sm active:scale-95 transition">
+        儲存買入紀錄
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗：年底績效結算（家長） ==================== -->
+  <div id="addPerfModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="glass-card w-full max-w-md rounded-3xl p-5 border border-starlight-400/30 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-starlight-300">✨ 年度投資績效結算</h3>
+        <button onclick="closeModal('addPerfModal')" class="p-1.5 rounded-full bg-white/10 text-pink-200 hover:bg-white/20">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-pink-200/80 mb-1">結算年份</label>
+          <input id="perfYearInput" type="number" min="2020" max="2099" value="2026" class="w-full px-3.5 py-2.5 rounded-xl bg-night-950/80 border border-pink-300/25 text-white text-sm font-bold" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs text-pink-200/80 mb-1">年底持股總市值（NT$）</label>
+            <input id="perfValueInput" type="number" min="0" placeholder="例如：12500" class="w-full px-3.5 py-2.5 rounded-xl bg-night-950/80 border border-pink-300/25 text-white text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs text-pink-200/80 mb-1">累計領取股息（NT$）</label>
+            <input id="perfDividendInput" type="number" min="0" value="0" class="w-full px-3.5 py-2.5 rounded-xl bg-night-950/80 border border-pink-300/25 text-white text-sm font-bold" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-pink-200/80 mb-1">年度總結評語</label>
+          <input id="perfNoteInput" type="text" placeholder="例如：今年穩定存錢加上配息，複利開始發威囉！" class="w-full px-3.5 py-2.5 rounded-xl bg-night-950/80 border border-pink-300/25 text-white text-sm" />
+        </div>
+      </div>
+
+      <button id="submitPerfBtn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-sakura-500 text-white font-extrabold text-sm active:scale-95 transition">
+        儲存年度績效
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗：微調／新增里程碑門檻（家長） ==================== -->
+  <div id="editMilestoneModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="glass-card w-full max-w-md rounded-3xl p-5 border border-sakura-400/40 space-y-3.5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="milestoneModalTitle" class="text-base font-extrabold text-sakura-200">🎀 設定里程碑獎勵</h3>
+        <button onclick="closeModal('editMilestoneModal')" class="p-1.5 rounded-full bg-white/10 text-pink-200 hover:bg-white/20">✕</button>
+      </div>
+
+      <input type="hidden" id="msEditId" />
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-pink-200/80 mb-1">目標金額門檻（NT$）</label>
+          <input id="msTargetInput" type="number" min="100" step="100" placeholder="例如：3000" class="w-full px-3.5 py-2.5 rounded-xl bg-night-950/80 border border-pink-300/25 text-white text-base font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs text-pink-200/80 mb-1">解鎖稱號／角色名稱</label>
+          <input id="msTitleInput" type="text" placeholder="例如：粉紅絲帶契約者" class="w-full px-3.5 py-2.5 rounded-xl bg-night-950/80 border border-pink-300/25 text-white text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-pink-200/80 mb-1">解鎖鼓勵台詞</label>
+          <textarea id="msQuoteInput" rows="2" placeholder="輸入達標時想對孩子說的話或角色名言" class="w-full px-3.5 py-2 rounded-xl bg-night-950/80 border border-pink-300/25 text-white text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs text-pink-200/80 mb-1">自訂解鎖角色圖片（選填，支援手機相簿）</label>
+          <div class="flex items-center gap-3">
+            <img id="msImagePreview" src="" alt="" class="hidden w-16 h-16 rounded-xl object-cover border border-sakura-300/50" />
+            <div class="flex-1 space-y-1.5">
+              <input id="msImageFileInput" type="file" accept="image/*" class="block w-full text-xs text-pink-200 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-sakura-500/30 file:text-sakura-100 hover:file:bg-sakura-500/50" />
+              <button type="button" id="clearMsImageBtn" class="hidden text-[11px] text-rose-300 underline">移除自訂圖片（恢復預設魔法徽章）</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button id="deleteMilestoneBtn" class="hidden px-4 py-3 rounded-2xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-300 font-bold text-xs">
+          刪除
+        </button>
+        <button id="saveMilestoneBtn" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-sakura-500 to-purple-500 text-white font-extrabold text-sm active:scale-95 transition">
+          儲存門檻設定
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗：跨裝置同步、備份匯出與家長設定 ==================== -->
+  <div id="syncModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="glass-card w-full max-w-md rounded-3xl p-5 border border-pink-300/30 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">☁️ 跨裝置同步與資料備份</h3>
+        <button onclick="closeModal('syncModal')" class="p-1.5 rounded-full bg-white/10 text-pink-200 hover:bg-white/20">✕</button>
+      </div>
+
+      <!-- 跨裝置家庭契約碼 -->
+      <div class="bg-black/25 rounded-2xl p-3.5 space-y-2.5 border border-pink-300/15">
+        <p class="text-xs font-bold text-sakura-200">🔗 家庭契約碼（親子不同手機同步用）</p>
+        <p class="text-[11px] text-pink-200/75 leading-relaxed">
+          只要家長與孩子的裝置輸入相同的<strong>家庭契約碼</strong>，雙方就能即時同步同一本帳本！
+        </p>
+        <div class="flex gap-2">
+          <input id="roomCodeInput" type="text" class="flex-1 px-3 py-2 rounded-xl bg-night-950/90 border border-pink-300/30 text-sm font-mono font-bold text-starlight-300 uppercase" />
+          <button id="copyRoomCodeBtn" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white">複製</button>
+          <button id="switchRoomBtn" class="px-3 py-2 rounded-xl bg-sakura-500 hover:bg-sakura-400 text-xs font-bold text-white">切換</button>
+        </div>
+        <p class="text-[10px] text-pink-200/50 break-all">目前裝置 ID：<span id="currentUserIdDisplay">載入中...</span></p>
+      </div>
+
+      <!-- 匯出與備份 -->
+      <div class="bg-black/25 rounded-2xl p-3.5 space-y-2.5 border border-pink-300/15">
+        <p class="text-xs font-bold text-sky-300">💾 紀錄明細匯出與備份</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="exportSavingsCsvBtn" class="py-2.5 px-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-sky-200 text-xs font-bold transition">
+            📊 匯出儲蓄 CSV
+          </button>
+          <button id="exportInvestCsvBtn" class="py-2.5 px-3 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-xs font-bold transition">
+            📈 匯出投資 CSV
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="exportJsonBtn" class="py-2.5 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-200 text-xs font-bold transition">
+            ⬇️ 匯出完整 JSON
+          </button>
+          <label class="py-2.5 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/30 text-amber-200 text-xs font-bold text-center cursor-pointer transition">
+            ⬆️ 匯入 JSON 還原
+            <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- 家長進階設定（僅家長模式顯示） -->
+      <div id="parentSettingsBlock" class="hidden bg-black/25 rounded-2xl p-3.5 space-y-3 border border-starlight-400/30">
+        <p class="text-xs font-bold text-starlight-300">⚙️ 守護者主設定</p>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] text-pink-200/70 mb-1">帳本標題／孩子暱稱</label>
+            <input id="settingTitleInput" type="text" class="w-full px-3 py-2 rounded-xl bg-night-950/90 border border-pink-300/25 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-pink-200/70 mb-1">修改家長 PIN 碼</label>
+            <input id="settingPinInput" type="text" maxlength="6" class="w-full px-3 py-2 rounded-xl bg-night-950/90 border border-pink-300/25 text-xs text-white font-mono" />
+          </div>
+        </div>
+        <button id="saveParentSettingsBtn" class="w-full py-2.5 rounded-xl bg-starlight-500/30 hover:bg-starlight-500/45 border border-starlight-400/50 text-starlight-200 text-xs font-bold">
+          儲存主設定
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 全螢幕里程碑魔法陣解鎖動畫 ==================== -->
+  <div id="celebrationOverlay" class="hidden fixed inset-0 z-50 bg-night-950/92 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center overflow-hidden">
+    <!-- 雙層旋轉粉紅魔法陣 SVG -->
+    <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-45">
+      <svg class="w-[460px] h-[460px] max-w-[95vw] magic-spin" viewBox="0 0 300 300" fill="none">
+        <circle cx="150" cy="150" r="140" stroke="#ff94c2" stroke-width="2" stroke-dasharray="10 6" />
+        <circle cx="150" cy="150" r="126" stroke="#fde68a" stroke-width="1.5" />
+        <polygon points="150,24 259,213 41,213" stroke="#ff66a8" stroke-width="1.8" fill="none" />
+        <polygon points="150,276 41,87 259,87" stroke="#ff66a8" stroke-width="1.8" fill="none" />
+        <circle cx="150" cy="150" r="78" stroke="#ffc2dc" stroke-width="1.5" stroke-dasharray="4 4" />
+      </svg>
+      <svg class="absolute w-[340px] h-[340px] max-w-[75vw] magic-spin-rev" viewBox="0 0 200 200" fill="none">
+        <circle cx="100" cy="100" r="90" stroke="#f43f8e" stroke-width="1.5" stroke-dasharray="16 8" />
+        <rect x="36" y="36" width="128" height="128" stroke="#fde68a" stroke-width="1.2" transform="rotate(45 100 100)" />
+      </svg>
+    </div>
+
+    <!-- 解鎖 SSR 角色卡片 -->
+    <div class="relative z-10 max-w-xs w-full card-reveal-anim">
+      <div class="inline-block px-4 py-1 rounded-full bg-gradient-to-r from-starlight-400 to-sakura-400 text-night-950 text-xs font-black tracking-widest mb-3 shadow-lg">
+        ✨ MILESTONE UNLOCKED ✨
+      </div>
+
+      <div class="rounded-3xl p-1 bg-gradient-to-br from-starlight-300 via-sakura-400 to-purple-500 shadow-2xl shadow-sakura-500/50">
+        <div class="rounded-[22px] bg-night-900 p-5 space-y-3">
+          <div id="celebVisual" class="w-40 h-40 mx-auto rounded-2xl overflow-hidden bg-gradient-to-br from-sakura-500/30 to-purple-700/40 border-2 border-starlight-300/60 flex items-center justify-center shadow-inner">
+            <!-- 動態填入自訂圖片或 SVG -->
+          </div>
+          <div>
+            <p id="celebAmountTag" class="text-xs font-bold text-starlight-300">達成儲蓄目標 $3,000</p>
+            <h2 id="celebTitle" class="text-xl font-black text-white mt-0.5">粉紅絲帶契約者</h2>
+          </div>
+          <p id="celebQuote" class="text-xs text-pink-100/90 leading-relaxed bg-white/5 rounded-xl p-3 border border-pink-300/15">
+            「你的努力已經化為真正的魔力，繼續朝下一個奇蹟前進吧！」
+          </p>
+        </div>
+      </div>
+
+      <button id="closeCelebBtn" class="mt-5 w-full py-3.5 rounded-2xl bg-gradient-to-r from-sakura-500 to-starlight-500 text-white font-black text-sm shadow-xl active:scale-95 transition">
+        🎀 收進魔法圖鑑
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 確認刪除自訂對話框（取代 confirm） ==================== -->
+  <div id="confirmDialog" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-xs rounded-3xl p-5 border border-rose-400/35 text-center space-y-4">
+      <p id="confirmDialogMsg" class="text-sm font-bold text-white">確定要執行此操作嗎？</p>
+      <div class="flex gap-2.5">
+        <button id="confirmCancelBtn" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold text-pink-200">取消</button>
+        <button id="confirmOkBtn" class="flex-1 py-2.5 rounded-xl bg-rose-500 text-xs font-bold text-white">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 通知氣泡 -->
+  <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-[90%] max-w-sm"></div>
+
+  <!-- ==================== Firebase 與應用程式核心邏輯 ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. 全域狀態與預設資料
+    // =========================================================================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'magical-savings-app';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let cloudEnabled = false;
+    let unsubscribers = [];
+
+    // 預設家庭契約碼（可於同步面板自由切換，讓親子不同手機共用）
+    const urlParams = new URLSearchParams(window.location.search);
+    let currentRoomId = (urlParams.get('room') || 'WISH-2026').toUpperCase();
+
+    // 預設里程碑範本（家長皆可微調金額、文字與圖片）
+    const DEFAULT_MILESTONES = [
+      { id: 'ms-1', targetAmount: 1000, title: '契約締結．初始寶石', quote: '踏出儲蓄的第一步！你的靈魂寶石已經開始散發粉紅光芒囉！', badgeType: 'gem', customImage: '' },
+      { id: 'ms-2', targetAmount: 3000, title: '粉紅絲帶見習生', quote: '累積到 $3,000 了！這份堅持讓魔法的力量越來越強大！', badgeType: 'ribbon', customImage: '' },
+      { id: 'ms-3', targetAmount: 5000, title: '星光魔力共鳴', quote: '突破 $5,000 大關！你已經證明自己能駕馭長期儲蓄的魔法！', badgeType: 'wand', customImage: '' },
+      { id: 'ms-4', targetAmount: 10000, title: '奇蹟與魔法．SSR 圓環之理', quote: '太不可思議了！$10,000 達成！奇蹟與魔法，真的都是存在的！', badgeType: 'crown', customImage: '' },
+      { id: 'ms-5', targetAmount: 20000, title: '永恆願望守護者', quote: '邁向 $20,000！複利的翅膀正帶著你的夢想飛向更高遠的未來！', badgeType: 'wings', customImage: '' }
+    ];
+
+    const state = {
+      isParentMode: false,
+      soundEnabled: true,
+      activeTab: 'home',
+      savingsFilter: 'all',
+      settings: {
+        title: '意翔的願望契約帳本',
+        pin: '0000'
+      },
+      savings: [],       // { id, roomId, date, amount, note, status: 'pending'|'confirmed', createdAt }
+      investments: [],   // { id, roomId, date, ticker, amount, shares, note, createdAt }
+      performances: [],  // { id, roomId, year, totalMarketValue, totalDividends, note }
+      milestones: JSON.parse(JSON.stringify(DEFAULT_MILESTONES)),
+      tempUploadImage: ''
+    };
+
+    // =========================================================================
+    // 2. 魔法音效系統 (Tone.js)
+    // =========================================================================
+    function playMagicalChime() {
+      if (!state.soundEnabled || typeof Tone === 'undefined') return;
+      try {
+        if (Tone.context.state !== 'running') Tone.start();
+        const synth = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'triangle' },
+          envelope: { attack: 0.02, decay: 0.3, sustain: 0.1, release: 0.8 }
+        }).toDestination();
+        synth.volume.value = -10;
+        const now = Tone.now();
+        synth.triggerAttackRelease('C5', '16n', now);
+        synth.triggerAttackRelease('E5', '16n', now + 0.08);
+        synth.triggerAttackRelease('G5', '16n', now + 0.16);
+        synth.triggerAttackRelease('C6', '8n', now + 0.24);
+      } catch (e) { /* 忽略瀏覽器音效限制 */ }
+    }
+
+    function playMilestoneFanfare() {
+      if (!state.soundEnabled || typeof Tone === 'undefined') return;
+      try {
+        if (Tone.context.state !== 'running') Tone.start();
+        const synth = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'sine' },
+          envelope: { attack: 0.03, decay: 0.4, sustain: 0.2, release: 1.2 }
+        }).toDestination();
+        synth.volume.value = -8;
+        const now = Tone.now();
+        const notes = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'E6'];
+        notes.forEach((n, idx) => synth.triggerAttackRelease(n, '8n', now + idx * 0.09));
+        synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '2n', now + 0.7);
+      } catch (e) { /* 忽略 */ }
+    }
+
+    // =========================================================================
+    // 3. UI 工具函式 (Toast, Confirm, Formatters, SVG Badges)
+    // =========================================================================
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-night-800/95 border-sakura-400/50 text-pink-100',
+        success: 'bg-emerald-950/95 border-emerald-400/50 text-emerald-200',
+        warn: 'bg-amber-950/95 border-amber-400/50 text-amber-200',
+        error: 'bg-rose-950/95 border-rose-400/50 text-rose-200'
+      };
+      el.className = `px-4 py-2.5 rounded-2xl border shadow-xl text-xs font-bold backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    function customConfirm(message) {
+      return new Promise((resolve) => {
+        const dialog = document.getElementById('confirmDialog');
+        document.getElementById('confirmDialogMsg').textContent = message;
+        dialog.classList.remove('hidden');
+        const okBtn = document.getElementById('confirmOkBtn');
+        const cancelBtn = document.getElementById('confirmCancelBtn');
+        const cleanup = (res) => {
+          dialog.classList.add('hidden');
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          resolve(res);
+        };
+        okBtn.onclick = () => cleanup(true);
+        cancelBtn.onclick = () => cleanup(false);
+      });
+    }
+
+    function fmtMoney(num) {
+      const n = Number(num) || 0;
+      return (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('zh-TW');
+    }
+
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getBadgeSvg(type) {
+      const svgs = {
+        gem: `<svg class="w-16 h-16 text-sakura-300" viewBox="0 0 64 64" fill="none"><path d="M32 6C19 17 13 31 13 41C13 52 21 59 32 61C43 59 51 52 51 41C51 31 45 17 32 6Z" fill="url(#g1)" stroke="#fde68a" stroke-width="2.5"/><defs><linearGradient id="g1" x1="32" y1="6" x2="32" y2="61"><stop stop-color="#ffc2dc"/><stop offset="1" stop-color="#db2777"/></linearGradient></defs></svg>`,
+        ribbon: `<svg class="w-16 h-16" viewBox="0 0 64 64" fill="none"><path d="M32 32C20 18 8 20 10 32C12 44 22 42 32 32ZM32 32C44 18 56 20 54 32C52 44 42 42 32 32Z" fill="#ff66a8" stroke="#ffe4ef" stroke-width="2"/><path d="M26 36L16 56L24 52L30 40M38 36L48 56L40 52L34 40" fill="#f43f8e"/><circle cx="32" cy="32" r="6" fill="#fde68a"/></svg>`,
+        wand: `<svg class="w-16 h-16" viewBox="0 0 64 64" fill="none"><path d="M12 52L42 22" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/><path d="M44 8L47 17L56 20L47 23L44 32L41 23L32 20L41 17L44 8Z" fill="#ff94c2" stroke="#ffffff" stroke-width="1.5"/></svg>`,
+        crown: `<svg class="w-16 h-16" viewBox="0 0 64 64" fill="none"><path d="M10 46L14 20L26 32L32 14L38 32L50 20L54 46H10Z" fill="#fcd34d" stroke="#fff7ed" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="12" r="4" fill="#ff66a8"/><rect x="12" y="48" width="40" height="5" rx="2.5" fill="#f43f8e"/></svg>`,
+        wings: `<svg class="w-16 h-16" viewBox="0 0 64 64" fill="none"><path d="M32 38C22 20 6 14 8 28C10 38 18 42 26 44C18 46 14 52 22 54C28 55 31 48 32 42C33 48 36 55 42 54C50 52 46 46 38 44C46 42 54 38 56 28C58 14 42 20 32 38Z" fill="#ffe4ef" stroke="#ff66a8" stroke-width="2"/><circle cx="32" cy="34" r="6" fill="#fcd34d"/></svg>`
+      };
+      return svgs[type] || svgs.gem;
+    }
+
+    // 圖片壓縮（確保手機上傳的高解析圖片可順暢同步至雲端）
+    function compressImageFile(file, maxSize = 360) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let w = img.width;
+            let h = img.height;
+            if (w > h && w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
+            else if (h >= w && h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.75));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // =========================================================================
+    // 4. 雲端資料庫連線與即時同步 (遵守三大 Firestore 規範)
+    // =========================================================================
+    async function initCloudSync() {
+      const syncDot = document.getElementById('syncDot');
+      const syncText = document.getElementById('syncStatusText');
+
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          throw new Error('No cloud config');
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // RULE 3: 先完成登入驗證，再進行資料查詢
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        cloudEnabled = true;
+        document.getElementById('currentUserIdDisplay').textContent = currentUser.uid;
+        subscribeToRoom(currentRoomId);
+      } catch (err) {
+        console.warn('Cloud sync fallback to in-memory mode:', err);
+        cloudEnabled = false;
+        syncDot.className = 'w-2 h-2 rounded-full bg-amber-400 inline-block';
+        syncText.textContent = `契約碼 ${currentRoomId}（單機體驗模式）`;
+        document.getElementById('currentUserIdDisplay').textContent = '單機模式（可使用 JSON 備份轉移）';
+        renderAll();
+      }
+    }
+
+    function clearSubscriptions() {
+      unsubscribers.forEach(fn => { try { fn(); } catch (_) {} });
+      unsubscribers = [];
+    }
+
+    function subscribeToRoom(roomId) {
+      if (!cloudEnabled || !currentUser || !db) return;
+      clearSubscriptions();
+      currentRoomId = roomId.trim().toUpperCase() || 'WISH-2026';
+      document.getElementById('roomCodeInput').value = currentRoomId;
+
+      const syncDot = document.getElementById('syncDot');
+      const syncText = document.getElementById('syncStatusText');
+      syncDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse inline-block';
+      syncText.textContent = `雲端同步中．契約碼 ${currentRoomId}`;
+
+      // RULE 1 & RULE 2: 使用嚴格路徑 + 單純 collection/doc 查詢，於記憶體內篩選排序
+      const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', currentRoomId);
+      unsubscribers.push(onSnapshot(roomDocRef, (snap) => {
+        if (snap.exists()) {
+          const d = snap.data();
+          state.settings.title = d.title || '意翔的願望契約帳本';
+          state.settings.pin = d.pin || '0000';
+        } else {
+          state.settings = { title: '意翔的願望契約帳本', pin: '0000' };
+        }
+        renderAll();
+      }, (err) => console.error('Room snapshot error:', err)));
+
+      const savingsCol = collection(db, 'artifacts', appId, 'public', 'data', 'savings');
+      unsubscribers.push(onSnapshot(savingsCol, (snap) => {
+        state.savings = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(x => x.roomId === currentRoomId);
+        renderAll();
+      }, (err) => console.error('Savings snapshot error:', err)));
+
+      const investCol = collection(db, 'artifacts', appId, 'public', 'data', 'investments');
+      unsubscribers.push(onSnapshot(investCol, (snap) => {
+        state.investments = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(x => x.roomId === currentRoomId);
+        renderAll();
+      }, (err) => console.error('Investments snapshot error:', err)));
+
+      const perfCol = collection(db, 'artifacts', appId, 'public', 'data', 'performances');
+      unsubscribers.push(onSnapshot(perfCol, (snap) => {
+        state.performances = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(x => x.roomId === currentRoomId);
+        renderAll();
+      }, (err) => console.error('Performances snapshot error:', err)));
+
+      const msCol = collection(db, 'artifacts', appId, 'public', 'data', 'milestones');
+      unsubscribers.push(onSnapshot(msCol, (snap) => {
+        const list = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(x => x.roomId === currentRoomId);
+        state.milestones = list.length > 0 ? list : JSON.parse(JSON.stringify(DEFAULT_MILESTONES));
+        renderAll();
+      }, (err) => console.error('Milestones snapshot error:', err)));
+    }
+
+    // 寫入輔助函式（自動相容雲端與單機體驗）
+    async function saveRecord(colName, data, customId = null) {
+      const payload = { ...data, roomId: currentRoomId };
+      if (cloudEnabled && currentUser && db) {
+        if (customId) {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', colName, customId), payload, { merge: true });
+          return customId;
+        } else {
+          const ref = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', colName), payload);
+          return ref.id;
+        }
+      } else {
+        const id = customId || `${colName}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        const arr = state[colName];
+        const idx = arr.findIndex(x => x.id === id);
+        if (idx >= 0) arr[idx] = { ...arr[idx], ...payload, id };
+        else arr.push({ ...payload, id });
+        renderAll();
+        return id;
+      }
+    }
+
+    async function removeRecord(colName, id) {
+      if (cloudEnabled && currentUser && db) {
+        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', colName, id));
+      } else {
+        state[colName] = state[colName].filter(x => x.id !== id);
+        renderAll();
+      }
+    }
+
+    // 確保編輯預設里程碑前，先將預設組寫入雲端，避免覆寫遺失其他門檻
+    async function ensureMilestonesPersisted() {
+      if (!cloudEnabled || !currentUser || !db) return;
+      const hasDefaultOnly = state.milestones.some(m => !m.roomId);
+      if (hasDefaultOnly) {
+        for (const m of state.milestones) {
+          const docId = `${currentRoomId}_${m.id}`;
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'milestones', docId), {
+            roomId: currentRoomId,
+            targetAmount: m.targetAmount,
+            title: m.title,
+            quote: m.quote,
+            badgeType: m.badgeType || 'gem',
+            customImage: m.customImage || ''
+          });
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. 核心計算與畫面渲染
+    // =========================================================================
+    function computeMetrics() {
+      const confirmedSavings = state.savings
+        .filter(s => s.status === 'confirmed')
+        .reduce((sum, s) => sum + Number(s.amount || 0), 0);
+      const pendingItems = state.savings.filter(s => s.status === 'pending');
+      const pendingSum = pendingItems.reduce((sum, s) => sum + Number(s.amount || 0), 0);
+
+      const investedCost = state.investments.reduce((sum, i) => sum + Number(i.amount || 0), 0);
+      const availableCash = confirmedSavings - investedCost;
+
+      const sortedPerfs = [...state.performances].sort((a, b) => Number(a.year) - Number(b.year));
+      const latestPerf = sortedPerfs.length > 0 ? sortedPerfs[sortedPerfs.length - 1] : null;
+      const latestMarketValue = latestPerf ? Number(latestPerf.totalMarketValue || 0) : investedCost;
+      const latestDividends = latestPerf ? Number(latestPerf.totalDividends || 0) : 0;
+
+      const investGain = (latestMarketValue + latestDividends) - investedCost;
+      const totalAssets = availableCash + latestMarketValue + latestDividends;
+      const roiPct = investedCost > 0 ? (investGain / investedCost) * 100 : 0;
+
+      return {
+        confirmedSavings, pendingItems, pendingSum,
+        investedCost, availableCash,
+        sortedPerfs, latestMarketValue, latestDividends,
+        investGain, totalAssets, roiPct
+      };
+    }
+
+    function renderAll() {
+      const m = computeMetrics();
+      const sortedMilestones = [...state.milestones].sort((a, b) => Number(a.targetAmount) - Number(b.targetAmount));
+
+      // Header & Mode UI
+      document.getElementById('headerTitle').textContent = state.settings.title || '願望契約．魔法儲蓄帳本';
+      document.getElementById('modeBadgeText').textContent = state.isParentMode ? '守護者' : '契約者';
+      document.getElementById('parentBanner').classList.toggle('hidden', !state.isParentMode);
+      document.getElementById('parentInvestActions').classList.toggle('hidden', !state.isParentMode);
+      document.getElementById('childInvestHint').classList.toggle('hidden', state.isParentMode);
+      document.getElementById('openAddMilestoneBtn').classList.toggle('hidden', !state.isParentMode);
+      document.getElementById('parentMilestoneHint').classList.toggle('hidden', !state.isParentMode);
+      document.getElementById('parentSettingsBlock').classList.toggle('hidden', !state.isParentMode);
+
+      // Home Summary
+      document.getElementById('homeTotalAssets').textContent = fmtMoney(m.totalAssets);
+      document.getElementById('homeConfirmedSavings').textContent = fmtMoney(m.confirmedSavings);
+      document.getElementById('homeAvailableCash').textContent = fmtMoney(m.availableCash);
+      document.getElementById('homeInvestedCost').textContent = fmtMoney(m.investedCost);
+      const roiSign = m.investGain >= 0 ? '+' : '';
+      document.getElementById('homeRoiBadge').textContent = `投資收益 ${roiSign}${fmtMoney(m.investGain)}`;
+
+      // Pending Alert
+      const hasPending = m.pendingItems.length > 0;
+      document.getElementById('pendingAlertBox').classList.toggle('hidden', !hasPending);
+      document.getElementById('navPendingBadge').classList.toggle('hidden', !hasPending);
+      if (hasPending) {
+        document.getElementById('pendingCountText').textContent = m.pendingItems.length;
+        document.getElementById('pendingSumText').textContent = fmtMoney(m.pendingSum);
+      }
+
+      // Empty Demo Prompt
+      document.getElementById('emptyDemoCard').classList.toggle('hidden', state.savings.length > 0 || state.investments.length > 0);
+
+      // Soul Gem Progress
+      const nextMs = sortedMilestones.find(ms => m.confirmedSavings < Number(ms.targetAmount));
+      let pct = 100;
+      if (nextMs) {
+        const target = Number(nextMs.targetAmount);
+        pct = Math.min(100, Math.max(0, (m.confirmedSavings / target) * 100));
+        document.getElementById('milestoneStageLabel').textContent = `下一個奇蹟：${fmtMoney(target)}`;
+        document.getElementById('gemRemainingText').textContent = `距離「${nextMs.title}」還差 ${fmtMoney(target - m.confirmedSavings)}`;
+      } else if (sortedMilestones.length > 0) {
+        document.getElementById('milestoneStageLabel').textContent = `👑 全里程碑達成！`;
+        document.getElementById('gemRemainingText').textContent = `已達成最高契約目標！家長可再新增更高目標`;
+      }
+      document.getElementById('gemProgressPercent').textContent = `${Math.round(pct)}%`;
+      document.getElementById('gemProgressBar').style.width = `${pct}%`;
+
+      // Update SVG Soul Gem liquid level (y=210 is 0%, y=28 is 100%)
+      const liquidY = 210 - (182 * (pct / 100));
+      document.getElementById('gemFillRect').setAttribute('y', liquidY);
+      document.getElementById('gemWave').setAttribute('cy', liquidY);
+
+      // Render sub-tabs
+      renderSavingsList();
+      renderInvestSection(m);
+      renderGallery(sortedMilestones, m.confirmedSavings);
+    }
+
+    function renderSavingsList() {
+      const container = document.getElementById('savingsList');
+      let list = [...state.savings].sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+      if (state.savingsFilter !== 'all') {
+        list = list.filter(item => item.status === state.savingsFilter);
+      }
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center text-xs text-pink-200/60">目前還沒有符合條件的儲蓄紀錄喔 ✨</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(item => {
+        const isPending = item.status === 'pending';
+        return `
+          <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3 ${isPending ? 'border-amber-400/40' : ''}">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono text-pink-200/75">${item.date || ''}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isPending ? 'bg-amber-500/25 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'}">
+                  ${isPending ? '⏳ 待家長確認' : '💎 已入庫'}
+                </span>
+              </div>
+              <p class="text-sm font-bold text-white mt-1 truncate">${escapeHtml(item.note || '努力存下的零用錢')}</p>
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <span class="text-base font-black ${isPending ? 'text-amber-300' : 'text-sakura-300'}">+${fmtMoney(item.amount)}</span>
+              ${state.isParentMode && isPending ? `
+                <button onclick="confirmSavingItem('${item.id}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-[11px] font-bold active:scale-95 transition">
+                  確認收款
+                </button>
+              ` : ''}
+              ${state.isParentMode ? `
+                <button onclick="deleteSavingItem('${item.id}')" title="刪除紀錄" class="p-1.5 rounded-lg bg-white/5 hover:bg-rose-500/30 text-pink-200/60 hover:text-rose-200 text-xs">
+                  🗑️
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderInvestSection(m) {
+      document.getElementById('investCashPool').textContent = fmtMoney(m.availableCash);
+      document.getElementById('investLatestValue').textContent = fmtMoney(m.latestMarketValue + m.latestDividends);
+      const sign = m.roiPct >= 0 ? '+' : '';
+      document.getElementById('investTotalReturnPct').textContent = `累計報酬率 ${sign}${m.roiPct.toFixed(1)}%（含股息 ${fmtMoney(m.latestDividends)}）`;
+
+      // 年度堆疊圖表
+      const chartBox = document.getElementById('yearlyChartContainer');
+      if (m.sortedPerfs.length === 0) {
+        chartBox.innerHTML = `<p class="text-xs text-pink-200/60 text-center py-4">尚未登錄年底績效結算。每年年底由家長更新一次即可看見複利成長！</p>`;
+      } else {
+        const maxVal = Math.max(...m.sortedPerfs.map(p => Number(p.totalMarketValue || 0) + Number(p.totalDividends || 0)), m.investedCost, 1000);
+        chartBox.innerHTML = m.sortedPerfs.map(p => {
+          const totalVal = Number(p.totalMarketValue || 0) + Number(p.totalDividends || 0);
+          // 計算該年底以前累計投入成本
+          const costUpToYear = state.investments
+            .filter(i => Number((i.date || '9999').slice(0, 4)) <= Number(p.year))
+            .reduce((s, i) => s + Number(i.amount || 0), 0);
+          const principal = Math.min(costUpToYear, totalVal);
+          const gain = Math.max(0, totalVal - costUpToYear);
+          const principalPct = Math.min(100, (principal / maxVal) * 100);
+          const gainPct = Math.min(100 - principalPct, (gain / maxVal) * 100);
+          const yearRoi = costUpToYear > 0 ? (((totalVal - costUpToYear) / costUpToYear) * 100).toFixed(1) : '0.0';
+
+          return `
+            <div class="bg-black/20 rounded-xl p-3 space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-extrabold text-white">${p.year} 年度結算</span>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-starlight-300">${fmtMoney(totalVal)}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">${Number(yearRoi) >= 0 ? '+' : ''}${yearRoi}%</span>
+                  ${state.isParentMode ? `<button onclick="deletePerfItem('${p.id}')" class="text-rose-300/80 hover:text-rose-200 text-xs">✕</button>` : ''}
+                </div>
+              </div>
+              <div class="w-full h-3.5 rounded-full bg-night-950 overflow-hidden flex">
+                <div class="h-full bg-gradient-to-r from-sakura-500 to-sakura-300 transition-all duration-700" style="width:${principalPct}%"></div>
+                <div class="h-full bg-gradient-to-r from-starlight-500 to-starlight-300 transition-all duration-700" style="width:${gainPct}%"></div>
+              </div>
+              <div class="flex justify-between text-[10px] text-pink-200/70">
+                <span>累計投入 ${fmtMoney(costUpToYear)}｜股息 ${fmtMoney(p.totalDividends)}</span>
+                <span class="truncate max-w-[45%]">${escapeHtml(p.note || '')}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ETF / 股票買入清單
+      const invList = document.getElementById('investmentList');
+      const sortedInv = [...state.investments].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      if (sortedInv.length === 0) {
+        invList.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-xs text-pink-200/60">尚未記錄 ETF 或股票買入明細</div>`;
+      } else {
+        invList.innerHTML = sortedInv.map(inv => `
+          <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-mono text-pink-200/70">${inv.date || ''}</span>
+                ${inv.shares ? `<span class="px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 text-[10px] font-bold">${inv.shares} 股</span>` : ''}
+              </div>
+              <p class="text-sm font-extrabold text-white mt-0.5 truncate">${escapeHtml(inv.ticker)}</p>
+              ${inv.note ? `<p class="text-[11px] text-pink-200/70 mt-0.5">${escapeHtml(inv.note)}</p>` : ''}
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <span class="text-sm font-black text-sky-300">${fmtMoney(inv.amount)}</span>
+              ${state.isParentMode ? `<button onclick="deleteInvestItem('${inv.id}')" class="p-1.5 rounded-lg bg-white/5 hover:bg-rose-500/30 text-xs">🗑️</button>` : ''}
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderGallery(sortedMilestones, confirmedSavings) {
+      const grid = document.getElementById('milestoneGrid');
+      grid.innerHTML = sortedMilestones.map(ms => {
+        const unlocked = confirmedSavings >= Number(ms.targetAmount);
+        return `
+          <div class="glass-card rounded-2xl p-3.5 flex flex-col justify-between relative overflow-hidden ${unlocked ? 'border-sakura-400/50 shadow-lg shadow-sakura-500/15' : 'opacity-80'}">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-black px-2 py-0.5 rounded-full ${unlocked ? 'bg-starlight-400/25 text-starlight-300' : 'bg-white/10 text-pink-200/60'}">
+                ${fmtMoney(ms.targetAmount)}
+              </span>
+              ${state.isParentMode ? `
+                <button onclick="openEditMilestoneModal('${ms.id}')" class="text-[11px] px-2 py-0.5 rounded-lg bg-white/15 hover:bg-sakura-500/40 text-pink-100 font-bold">
+                  編輯
+                </button>
+              ` : (unlocked ? `<span class="text-xs">✨</span>` : `<span class="text-xs">🔒</span>`)}
+            </div>
+
+            <div class="w-full aspect-square rounded-xl overflow-hidden bg-night-950/70 border border-white/10 flex items-center justify-center mb-2.5 relative">
+              ${unlocked ? (
+                ms.customImage
+                  ? `<img src="${ms.customImage}" alt="${escapeHtml(ms.title)}" class="w-full h-full object-cover" />`
+                  : getBadgeSvg(ms.badgeType)
+              ) : `
+                <div class="flex flex-col items-center justify-center text-pink-200/30">
+                  <span class="text-4xl font-black">?</span>
+                  <span class="text-[10px] mt-1">神秘角色封印中</span>
+                </div>
+              `}
+            </div>
+
+            <div>
+              <h4 class="text-xs font-extrabold ${unlocked ? 'text-white' : 'text-pink-200/60'} truncate">${unlocked ? escapeHtml(ms.title) : '未解鎖的願望契約'}</h4>
+              <p class="text-[10px] text-pink-200/70 mt-1 line-clamp-2">${unlocked ? escapeHtml(ms.quote) : `累積儲蓄達 ${fmtMoney(ms.targetAmount)} 即可喚醒！`}</p>
+            </div>
+
+            ${unlocked ? `
+              <button onclick="replayMilestone('${ms.id}')" class="mt-2.5 w-full py-1.5 rounded-xl bg-sakura-500/25 hover:bg-sakura-500/40 border border-sakura-400/30 text-[11px] font-bold text-sakura-200 transition active:scale-95">
+                ✨ 重播解鎖動畫
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // =========================================================================
+    // 6. 里程碑慶祝動畫觸發
+    // =========================================================================
+    function spawnPetals() {
+      const colors = ['#ff94c2', '#ffc2dc', '#fde68a', '#f43f8e'];
+      for (let i = 0; i < 24; i++) {
+        const p = document.createElement('div');
+        p.className = 'petal';
+        p.style.left = `${Math.random() * 100}vw`;
+        p.style.width = `${10 + Math.random() * 10}px`;
+        p.style.height = `${10 + Math.random() * 10}px`;
+        p.style.borderRadius = '60% 0 60% 0';
+        p.style.background = colors[i % colors.length];
+        p.style.animationDuration = `${2.4 + Math.random() * 2.5}s`;
+        p.style.animationDelay = `${Math.random() * 0.8}s`;
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 5500);
+      }
+    }
+
+    function triggerCelebration(ms) {
+      playMilestoneFanfare();
+      spawnPetals();
+      const visual = document.getElementById('celebVisual');
+      visual.innerHTML = ms.customImage
+        ? `<img src="${ms.customImage}" alt="${escapeHtml(ms.title)}" class="w-full h-full object-cover" />`
+        : getBadgeSvg(ms.badgeType);
+      document.getElementById('celebAmountTag').textContent = `達成儲蓄目標 ${fmtMoney(ms.targetAmount)}`;
+      document.getElementById('celebTitle').textContent = ms.title;
+      document.getElementById('celebQuote').textContent = `「${ms.quote}」`;
+      document.getElementById('celebrationOverlay').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 7. 使用者互動事件與掛載全域函式
+    // =========================================================================
+    window.switchTab = function(tabName) {
+      state.activeTab = tabName;
+      ['home', 'savings', 'invest', 'gallery'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+        const btn = document.getElementById(`nav-${t}`);
+        if (t === tabName) {
+          btn.classList.add('text-sakura-300', 'bg-white/5');
+          btn.classList.remove('text-pink-200/60');
+        } else {
+          btn.classList.remove('text-sakura-300', 'bg-white/5');
+          btn.classList.add('text-pink-200/60');
+        }
+      });
+    };
+
+    window.closeModal = function(id) {
+      document.getElementById(id).classList.add('hidden');
+    };
+
+    window.openAddSavingModal = function() {
+      document.getElementById('savingDateInput').value = todayStr();
+      document.getElementById('savingAmountInput').value = '1000';
+      document.getElementById('savingNoteInput').value = '';
+      document.getElementById('addSavingModal').classList.remove('hidden');
+    };
+
+    window.quickAddAmount = function(val) {
+      const inp = document.getElementById('savingAmountInput');
+      inp.value = val;
+    };
+
+    window.setSavingsFilter = function(filter) {
+      state.savingsFilter = filter;
+      ['all', 'pending', 'confirmed'].forEach(f => {
+        const btn = document.getElementById(`filter-${f}`);
+        btn.className = f === filter
+          ? 'savings-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-sakura-500 text-white transition'
+          : 'savings-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 text-pink-200 transition';
+      });
+      renderSavingsList();
+    };
+
+    // 家長確認收款 -> 檢查是否跨越新里程碑
+    window.confirmSavingItem = async function(id) {
+      const item = state.savings.find(s => s.id === id);
+      if (!item) return;
+      const beforeTotal = computeMetrics().confirmedSavings;
+      await saveRecord('savings', { ...item, status: 'confirmed' }, id);
+      const afterTotal = beforeTotal + Number(item.amount || 0);
+
+      const newlyUnlocked = [...state.milestones]
+        .sort((a, b) => Number(b.targetAmount) - Number(a.targetAmount))
+        .find(ms => beforeTotal < Number(ms.targetAmount) && afterTotal >= Number(ms.targetAmount));
+
+      if (newlyUnlocked) {
+        triggerCelebration(newlyUnlocked);
+      } else {
+        playMagicalChime();
+        showToast(`已確認收款 ${fmtMoney(item.amount)}，魔力成功入庫！`, 'success');
+      }
+    };
+
+    window.deleteSavingItem = async function(id) {
+      if (await customConfirm('確定要刪除這筆儲蓄紀錄嗎？')) {
+        await removeRecord('savings', id);
+        showToast('已刪除儲蓄紀錄', 'info');
+      }
+    };
+
+    window.deleteInvestItem = async function(id) {
+      if (await customConfirm('確定要刪除這筆投資買入紀錄嗎？')) {
+        await removeRecord('investments', id);
+        showToast('已刪除投資紀錄', 'info');
+      }
+    };
+
+    window.deletePerfItem = async function(id) {
+      if (await customConfirm('確定要刪除這筆年度績效紀錄嗎？')) {
+        await removeRecord('performances', id);
+        showToast('已刪除年度績效', 'info');
+      }
+    };
+
+    window.replayMilestone = function(id) {
+      const ms = state.milestones.find(m => m.id === id);
+      if (ms) triggerCelebration(ms);
+    };
+
+    // 開啟微調里程碑視窗
+    window.openEditMilestoneModal = function(id = null) {
+      const isNew = !id;
+      const ms = isNew ? null : state.milestones.find(m => m.id === id);
+      document.getElementById('milestoneModalTitle').textContent = isNew ? '🎀 新增里程碑門檻' : '🎀 微調里程碑設定';
+      document.getElementById('msEditId').value = ms ? ms.id : '';
+      document.getElementById('msTargetInput').value = ms ? ms.targetAmount : '';
+      document.getElementById('msTitleInput').value = ms ? ms.title : '';
+      document.getElementById('msQuoteInput').value = ms ? ms.quote : '';
+      document.getElementById('msImageFileInput').value = '';
+      state.tempUploadImage = ms ? (ms.customImage || '') : '';
+
+      const preview = document.getElementById('msImagePreview');
+      const clearBtn = document.getElementById('clearMsImageBtn');
+      if (state.tempUploadImage) {
+        preview.src = state.tempUploadImage;
+        preview.classList.remove('hidden');
+        clearBtn.classList.remove('hidden');
+      } else {
+        preview.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+      }
+      document.getElementById('deleteMilestoneBtn').classList.toggle('hidden', isNew);
+      document.getElementById('editMilestoneModal').classList.remove('hidden');
+    };
+
+    // =========================================================================
+    // 8. 按鈕事件綁定
+    // =========================================================================
+    document.getElementById('openAddSavingBtn').onclick = window.openAddSavingModal;
+
+    document.getElementById('soulGemBtn').onclick = () => {
+      playMagicalChime();
+      const quotes = [
+        '「每一塊存下來的錢，都是未來實現願望的魔力種子！」',
+        '「不要小看每週的 $1,000，加上時間與複利會變出奇蹟喔！」',
+        '「靈魂寶石閃閃發光呢！繼續保持這個好習慣！」'
+      ];
+      document.getElementById('gemEncourageQuote').textContent = quotes[Math.floor(Math.random() * quotes.length)];
+    };
+
+    document.getElementById('submitSavingBtn').onclick = async () => {
+      const date = document.getElementById('savingDateInput').value || todayStr();
+      const amount = Number(document.getElementById('savingAmountInput').value);
+      const note = document.getElementById('savingNoteInput').value.trim() || '定期儲蓄';
+      if (!amount || amount <= 0) {
+        showToast('請輸入大於 0 的金額喔！', 'warn');
+        return;
+      }
+      // 若為家長模式直接入庫，孩子模式則先進入待確認狀態
+      const beforeTotal = computeMetrics().confirmedSavings;
+      const status = state.isParentMode ? 'confirmed' : 'pending';
+      await saveRecord('savings', { date, amount, note, status, createdAt: Date.now() });
+      closeModal('addSavingModal');
+
+      if (status === 'confirmed') {
+        const afterTotal = beforeTotal + amount;
+        const newlyUnlocked = [...state.milestones]
+          .sort((a, b) => Number(b.targetAmount) - Number(a.targetAmount))
+          .find(ms => beforeTotal < Number(ms.targetAmount) && afterTotal >= Number(ms.targetAmount));
+        if (newlyUnlocked) triggerCelebration(newlyUnlocked);
+        else { playMagicalChime(); showToast(`成功存入 ${fmtMoney(amount)}！`, 'success'); }
+      } else {
+        playMagicalChime();
+        showToast(`已送出 ${fmtMoney(amount)}，把錢交給家長確認後就會注入靈魂寶石囉！`, 'success');
+      }
+    };
+
+    // 模式切換與 PIN 碼
+    document.getElementById('modeToggleBtn').onclick = () => {
+      if (state.isParentMode) {
+        state.isParentMode = false;
+        showToast('已切回契約者（孩子）模式', 'info');
+        renderAll();
+      } else {
+        document.getElementById('pinInput').value = '';
+        document.getElementById('pinErrorMsg').classList.add('hidden');
+        document.getElementById('pinModal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('pinInput').focus(), 100);
+      }
+    };
+
+    document.getElementById('exitParentBtn').onclick = () => {
+      state.isParentMode = false;
+      showToast('已鎖定並返回契約者模式', 'info');
+      renderAll();
+    };
+
+    document.getElementById('verifyPinBtn').onclick = () => {
+      const val = document.getElementById('pinInput').value.trim();
+      if (val === state.settings.pin) {
+        state.isParentMode = true;
+        closeModal('pinModal');
+        playMagicalChime();
+        showToast('歡迎回來，守護者！已解鎖主設定與投資管理', 'success');
+        renderAll();
+      } else {
+        document.getElementById('pinErrorMsg').classList.remove('hidden');
+      }
+    };
+
+    // 音效開關
+    document.getElementById('soundToggleBtn').onclick = () => {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('soundOnIcon').classList.toggle('hidden', !state.soundEnabled);
+      document.getElementById('soundOffIcon').classList.toggle('hidden', state.soundEnabled);
+      if (state.soundEnabled) playMagicalChime();
+    };
+
+    // 新增投資
+    document.getElementById('openAddInvestBtn').onclick = () => {
+      document.getElementById('investDateInput').value = todayStr();
+      document.getElementById('investTickerInput').value = '';
+      document.getElementById('investAmountInput').value = '';
+      document.getElementById('investSharesInput').value = '';
+      document.getElementById('investNoteInput').value = '';
+      document.getElementById('addInvestModal').classList.remove('hidden');
+    };
+
+    document.getElementById('submitInvestBtn').onclick = async () => {
+      const date = document.getElementById('investDateInput').value || todayStr();
+      const ticker = document.getElementById('investTickerInput').value.trim();
+      const amount = Number(document.getElementById('investAmountInput').value);
+      const shares = document.getElementById('investSharesInput').value.trim();
+      const note = document.getElementById('investNoteInput').value.trim();
+      if (!ticker || !amount || amount <= 0) {
+        showToast('請填寫投資標的與正確投入金額', 'warn');
+        return;
+      }
+      await saveRecord('investments', { date, ticker, amount, shares, note, createdAt: Date.now() });
+      closeModal('addInvestModal');
+      playMagicalChime();
+      showToast(`已記錄買入 ${ticker}（${fmtMoney(amount)}）`, 'success');
+    };
+
+    // 年度績效結算
+    document.getElementById('openAddPerfBtn').onclick = () => {
+      document.getElementById('perfYearInput').value = new Date().getFullYear();
+      document.getElementById('perfValueInput').value = '';
+      document.getElementById('perfDividendInput').value = '0';
+      document.getElementById('perfNoteInput').value = '';
+      document.getElementById('addPerfModal').classList.remove('hidden');
+    };
+
+    document.getElementById('submitPerfBtn').onclick = async () => {
+      const year = Number(document.getElementById('perfYearInput').value);
+      const totalMarketValue = Number(document.getElementById('perfValueInput').value);
+      const totalDividends = Number(document.getElementById('perfDividendInput').value || 0);
+      const note = document.getElementById('perfNoteInput').value.trim();
+      if (!year || isNaN(totalMarketValue)) {
+        showToast('請填寫正確的年份與年底總市值', 'warn');
+        return;
+      }
+      const docId = `${currentRoomId}_${year}`;
+      await saveRecord('performances', { year, totalMarketValue, totalDividends, note, updatedAt: Date.now() }, docId);
+      closeModal('addPerfModal');
+      playMagicalChime();
+      showToast(`已更新 ${year} 年度績效結算！`, 'success');
+    };
+
+    // 里程碑新增／編輯／上傳自訂圖
+    document.getElementById('openAddMilestoneBtn').onclick = () => window.openEditMilestoneModal(null);
+
+    document.getElementById('msImageFileInput').onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImageFile(file, 360);
+        state.tempUploadImage = compressed;
+        const preview = document.getElementById('msImagePreview');
+        preview.src = compressed;
+        preview.classList.remove('hidden');
+        document.getElementById('clearMsImageBtn').classList.remove('hidden');
+      } catch (err) {
+        showToast('圖片讀取失敗，請換一張試試', 'error');
+      }
+    };
+
+    document.getElementById('clearMsImageBtn').onclick = () => {
+      state.tempUploadImage = '';
+      document.getElementById('msImagePreview').classList.add('hidden');
+      document.getElementById('clearMsImageBtn').classList.add('hidden');
+      document.getElementById('msImageFileInput').value = '';
+    };
+
+    document.getElementById('saveMilestoneBtn').onclick = async () => {
+      const targetAmount = Number(document.getElementById('msTargetInput').value);
+      const title = document.getElementById('msTitleInput').value.trim();
+      const quote = document.getElementById('msQuoteInput').value.trim() || '太棒了，又達成一個新的里程碑！';
+      if (!targetAmount || targetAmount <= 0 || !title) {
+        showToast('請填寫目標金額與稱號', 'warn');
+        return;
+      }
+      await ensureMilestonesPersisted();
+      let editId = document.getElementById('msEditId').value;
+      if (cloudEnabled && editId && editId.startsWith('ms-')) {
+        editId = `${currentRoomId}_${editId}`;
+      }
+      const existing = state.milestones.find(m => m.id === editId);
+      await saveRecord('milestones', {
+        targetAmount,
+        title,
+        quote,
+        badgeType: existing ? (existing.badgeType || 'gem') : 'crown',
+        customImage: state.tempUploadImage
+      }, editId || null);
+      closeModal('editMilestoneModal');
+      showToast('已更新里程碑門檻設定！', 'success');
+    };
+
+    document.getElementById('deleteMilestoneBtn').onclick = async () => {
+      let editId = document.getElementById('msEditId').value;
+      if (!editId) return;
+      if (await customConfirm('確定要刪除這個里程碑嗎？')) {
+        await ensureMilestonesPersisted();
+        if (cloudEnabled && editId.startsWith('ms-')) editId = `${currentRoomId}_${editId}`;
+        await removeRecord('milestones', editId);
+        closeModal('editMilestoneModal');
+        showToast('已刪除里程碑', 'info');
+      }
+    };
+
+    document.getElementById('closeCelebBtn').onclick = () => {
+      document.getElementById('celebrationOverlay').classList.add('hidden');
+    };
+
+    // 同步與備份面板
+    document.getElementById('syncModalBtn').onclick = () => {
+      document.getElementById('roomCodeInput').value = currentRoomId;
+      document.getElementById('settingTitleInput').value = state.settings.title;
+      document.getElementById('settingPinInput').value = state.settings.pin;
+      document.getElementById('syncModal').classList.remove('hidden');
+    };
+
+    document.getElementById('copyRoomCodeBtn').onclick = () => {
+      const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast(`已複製家庭契約碼：${code}`, 'success');
+    };
+
+    document.getElementById('switchRoomBtn').onclick = () => {
+      const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
+      if (!code || code.length < 3) {
+        showToast('契約碼至少需要 3 個字元', 'warn');
+        return;
+      }
+      if (cloudEnabled) {
+        subscribeToRoom(code);
+        showToast(`已切換至家庭契約碼：${code}`, 'success');
+      } else {
+        currentRoomId = code;
+        document.getElementById('syncStatusText').textContent = `契約碼 ${currentRoomId}（單機體驗模式）`;
+        showToast(`已設定契約碼為 ${code}`, 'info');
+      }
+      closeModal('syncModal');
+    };
+
+    document.getElementById('saveParentSettingsBtn').onclick = async () => {
+      const title = document.getElementById('settingTitleInput').value.trim() || '願望契約帳本';
+      const pin = document.getElementById('settingPinInput').value.trim() || '0000';
+      state.settings = { title, pin };
+      if (cloudEnabled && currentUser && db) {
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'rooms', currentRoomId), { title, pin, updatedAt: Date.now() }, { merge: true });
+      }
+      renderAll();
+      showToast('已儲存家長主設定！', 'success');
+    };
+
+    // =========================================================================
+    // 9. 匯出 CSV / JSON 備份與還原
+    // =========================================================================
+    function triggerDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('exportSavingsCsvBtn').onclick = () => {
+      const headers = ['存入日期', '金額', '狀態', '來源與備註'];
+      const rows = [...state.savings]
+        .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+        .map(s => [s.date, s.amount, s.status === 'confirmed' ? '已入庫' : '待家長確認', `"${(s.note || '').replace(/"/g, '""')}"`]);
+      const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      triggerDownload(`魔法儲蓄明細_${currentRoomId}_${todayStr()}.csv`, csv, 'text/csv;charset=utf-8;');
+      showToast('已匯出儲蓄明細 CSV（可用 Excel 開啟）', 'success');
+    };
+
+    document.getElementById('exportInvestCsvBtn').onclick = () => {
+      const headers = ['買入日期', '投資標的', '投入金額', '股數', '投資筆記'];
+      const rows = [...state.investments]
+        .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+        .map(i => [i.date, `"${(i.ticker || '').replace(/"/g, '""')}"`, i.amount, i.shares || '', `"${(i.note || '').replace(/"/g, '""')}"`]);
+      const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      triggerDownload(`投資買入明細_${currentRoomId}_${todayStr()}.csv`, csv, 'text/csv;charset=utf-8;');
+      showToast('已匯出投資明細 CSV（可用 Excel 開啟）', 'success');
+    };
+
+    document.getElementById('exportJsonBtn').onclick = () => {
+      const backup = {
+        version: '1.0',
+        exportedAt: new Date().toISOString(),
+        roomId: currentRoomId,
+        settings: state.settings,
+        savings: state.savings,
+        investments: state.investments,
+        performances: state.performances,
+        milestones: state.milestones
+      };
+      triggerDownload(`魔法帳本完整備份_${currentRoomId}_${todayStr()}.json`, JSON.stringify(backup, null, 2), 'application/json');
+      showToast('已下載完整 JSON 備份檔！', 'success');
+    };
+
+    document.getElementById('importJsonInput').onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!Array.isArray(data.savings)) throw new Error('Invalid format');
+        if (!(await customConfirm('確定要從備份檔匯入資料到目前帳本嗎？'))) return;
+
+        if (data.settings) {
+          state.settings = data.settings;
+          if (cloudEnabled && currentUser && db) {
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'rooms', currentRoomId), data.settings, { merge: true });
+          }
+        }
+        for (const s of (data.savings || [])) await saveRecord('savings', s, s.id);
+        for (const i of (data.investments || [])) await saveRecord('investments', i, i.id);
+        for (const p of (data.performances || [])) await saveRecord('performances', p, p.id);
+        for (const m of (data.milestones || [])) await saveRecord('milestones', m, m.id);
+        showToast('備份資料還原成功！', 'success');
+        closeModal('syncModal');
+      } catch (err) {
+        showToast('備份檔格式不正確，無法匯入', 'error');
+      } finally {
+        e.target.value = '';
+      }
+    };
+
+    // 一鍵載入範例資料（方便初次體驗）
+    document.getElementById('loadDemoDataBtn').onclick = async () => {
+      const demoSavings = [
+        { date: '2025-10-05', amount: 1000, note: '十月零用錢存下來的', status: 'confirmed', createdAt: 1 },
+        { date: '2025-11-07', amount: 2000, note: '生日禮金＋零用錢', status: 'confirmed', createdAt: 2 },
+        { date: '2026-02-10', amount: 3000, note: '過年壓歲錢投入', status: 'confirmed', createdAt: 3 },
+        { date: '2026-06-15', amount: 1000, note: '期末考進步獎金', status: 'confirmed', createdAt: 4 },
+        { date: '2026-12-01', amount: 1000, note: '本月零用錢（剛交給爸爸）', status: 'pending', createdAt: 5 }
+      ];
+      const demoInvest = [
+        { date: '2025-11-12', ticker: '0050 元大台灣50', amount: 3000, shares: '16', note: '第一筆長期投資！買進台灣前50大企業', createdAt: 1 },
+        { date: '2026-02-20', ticker: '006208 富邦台50', amount: 3000, shares: '28', note: '壓歲錢幫你加碼市值型 ETF', createdAt: 2 }
+      ];
+      const demoPerf = [
+        { year: 2025, totalMarketValue: 3250, totalDividends: 80, note: '第一年順利起步，小賺一筆！' },
+        { year: 2026, totalMarketValue: 6950, totalDividends: 320, note: '穩定存錢加上配息，魔法複利發威囉！' }
+      ];
+
+      for (const s of demoSavings) await saveRecord('savings', s);
+      for (const i of demoInvest) await saveRecord('investments', i);
+      for (const p of demoPerf) await saveRecord('performances', p, `${currentRoomId}_${p.year}`);
+      playMagicalChime();
+      showToast('已載入範例資料！可點擊圖鑑重播解鎖動畫，或切換家長模式確認待收款項', 'success');
+    };
+
+    // 啟動初始化
+    window.addEventListener('load', () => {
+      initCloudSync();
+    });
+  </script>
+</body>
+</html>
